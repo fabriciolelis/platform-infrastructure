@@ -1,0 +1,37 @@
+name: Terraform checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Terraform
+    runs-on: ubuntu-latest
+    # No AWS credentials: init runs with -backend=false and nothing is planned.
+    env:
+      # tflint --init downloads the AWS ruleset from GitHub; the token avoids
+      # the anonymous rate limit.
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Pinned versions and checksums live in the script, shared with local runs.
+      - name: Install pinned tools
+        run: |
+          scripts/install-tools.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Test the checks
+        run: scripts/test-check.sh
+
+      - name: Check Terraform
+        run: scripts/check.sh

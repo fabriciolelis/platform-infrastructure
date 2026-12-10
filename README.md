@@ -30,6 +30,10 @@ environments/
   dev/                # time-boxed three-node K3s validation environment
 policies/             # optional policy-as-code checks
 docs/                 # provider setup and teardown notes
+.tflint.hcl           # TFLint rules, with the pinned AWS ruleset
+scripts/
+  check.sh            # what CI runs, without AWS credentials
+  test-check.sh       # proves each check rejects what it should
 ```
 
 `dev` is the only approved environment and is used for short-lived test
@@ -39,10 +43,27 @@ review before it is added.
 ## Workflow
 
 1. Make a small, reviewed Terraform change.
-2. Run format, validation, linting, and security checks.
+2. Run format, validation, linting, and security checks (`scripts/check.sh`).
 3. Review the Terraform plan before applying it.
 4. Apply only through the approved pipeline or documented local break-glass procedure.
 5. Record significant architecture changes in `platform-docs/adr`.
+
+**Check before pushing.** Install the pinned tools once (Linux, amd64) into a
+directory on your `PATH` (needs `curl` and `unzip`), then run the same checks
+as CI:
+
+```bash
+scripts/install-tools.sh ~/.local/bin
+scripts/test-check.sh
+scripts/check.sh
+```
+
+`check.sh` runs `terraform fmt -check -recursive`, then `terraform init
+-backend=false` and `terraform validate` in every directory with `.tf` files,
+TFLint with the AWS ruleset (`.tflint.hcl`), and a Trivy configuration scan
+that fails on HIGH or CRITICAL findings. CI runs it on every pull request and
+on `main`, with no AWS credentials; `Check Terraform` is a required status
+check on `main`.
 
 ## Cost control
 
@@ -67,8 +88,9 @@ Every merge request must pass:
 
 - `terraform fmt -check`;
 - `terraform validate`;
+- TFLint with the AWS ruleset;
 - a plan for affected environments;
-- infrastructure security scanning;
+- infrastructure security scanning (Trivy, no HIGH or CRITICAL findings);
 - review of any destructive or cost-increasing change.
 
 ## Related documents
