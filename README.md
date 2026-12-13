@@ -26,6 +26,7 @@ No cloud resource may be created or changed manually when an equivalent Terrafor
 
 ```text
 bootstrap/            # Terraform state bucket and AWS Budget, applied first
+  tests/              # native terraform test files, with a mock AWS provider
 modules/              # reusable Terraform modules
 environments/
   dev/                # time-boxed three-node K3s validation environment
@@ -61,8 +62,11 @@ scripts/check.sh
 
 `check.sh` runs `terraform fmt -check -recursive`, then `terraform init
 -backend=false` and `terraform validate` in every directory with `.tf` files,
-TFLint with the AWS ruleset (`.tflint.hcl`), and a Trivy configuration scan
-that fails on HIGH or CRITICAL findings. CI runs it on every pull request and
+TFLint with the AWS ruleset (`.tflint.hcl`), `terraform test` where a
+configuration has `*.tftest.hcl` files (in the directory or its `tests/`),
+and a Trivy configuration scan that fails on HIGH or CRITICAL findings.
+Tests use mock providers, so they check the values a change sets (budget
+limit, alert thresholds, bucket protections) without AWS credentials. CI runs it on every pull request and
 on `main`, with no AWS credentials; `Check Terraform` is a required status
 check on `main`.
 
@@ -93,6 +97,7 @@ Every merge request must pass:
 - `terraform fmt -check`;
 - `terraform validate`;
 - TFLint with the AWS ruleset;
+- `terraform test` with mock providers, where a configuration has tests;
 - a plan for affected environments;
 - infrastructure security scanning (Trivy, no HIGH or CRITICAL findings);
 - review of any destructive or cost-increasing change.
