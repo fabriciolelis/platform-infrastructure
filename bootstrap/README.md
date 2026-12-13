@@ -4,7 +4,8 @@ Creates, in eu-north-1, the first always-on resources of ADR-011:
 
 - the S3 bucket `formula-insights-terraform-state-745d74`, which holds the
   Terraform state of every configuration in this repository: versioned,
-  encrypted with SSE-S3, public access blocked, locked with `use_lockfile`
+  encrypted with SSE-S3, public access blocked, reachable only over TLS,
+  locked with `use_lockfile`
   (no DynamoDB table);
 - the AWS Budget `formula-insights-monthly`: USD 20 of actual monthly cost,
   counted before credits, with e-mail alerts to the budget owner at 50, 80

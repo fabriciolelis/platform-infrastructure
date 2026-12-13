@@ -58,6 +58,39 @@ resource "aws_s3_bucket_public_access_block" "state" {
   restrict_public_buckets = true
 }
 
+# Requests without TLS are refused, whatever the client (AWS Security Hub
+# control S3.5).
+data "aws_iam_policy_document" "state_tls_only" {
+  statement {
+    sid     = "DenyInsecureTransport"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.state.arn,
+      "${aws_s3_bucket.state.arn}/*",
+    ]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "state" {
+  bucket = aws_s3_bucket.state.id
+  policy = data.aws_iam_policy_document.state_tls_only.json
+
+  # Public access is blocked before a bucket policy is attached.
+  depends_on = [aws_s3_bucket_public_access_block.state]
+}
+
 # USD 20 a month on actual cost, with e-mail alerts at 50, 80 and 100%
 # (runbooks/aws-cost-control.md). The budget watches the whole account.
 resource "aws_budgets_budget" "monthly" {
