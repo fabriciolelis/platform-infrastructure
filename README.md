@@ -25,6 +25,7 @@ No cloud resource may be created or changed manually when an equivalent Terrafor
 ## Intended structure
 
 ```text
+bootstrap/            # Terraform state bucket and AWS Budget, applied first
 modules/              # reusable Terraform modules
 environments/
   dev/                # time-boxed three-node K3s validation environment
@@ -80,7 +81,10 @@ expires-at = ISO-8601 timestamp
 ```
 
 These tags follow the time-boxed validation environment design in
-`platform-docs/architecture/aws-time-boxed-validation-environment.md`.
+`platform-docs/architecture/aws-time-boxed-validation-environment.md`. The
+always-on resources of ADR-011 (`bootstrap/` and the public site) carry
+`environment = public-site` and no `expires-at`, as that design's
+"Always-on public site resources" section says.
 
 ## Quality gates
 
