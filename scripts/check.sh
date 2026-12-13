@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks every Terraform configuration without cloud credentials: formatting,
-# `terraform validate`, TFLint with the AWS ruleset, and a Trivy configuration
-# scan for HIGH and CRITICAL misconfigurations (README, Quality gates).
+# `terraform validate`, TFLint with the AWS ruleset, native `terraform test`
+# files, and a Trivy configuration scan for HIGH and CRITICAL
+# misconfigurations (README, Quality gates).
 #
 # Usage: scripts/check.sh [repository root]
 # Needs terraform, tflint, and trivy on PATH (pinned in install-tools.sh).
@@ -70,6 +71,11 @@ for dir in "${configurations[@]}"; do
       2) fail "$name has TFLint issues" ;;
       *) fail "TFLint could not check $name" ;;
     esac
+  fi
+  # Native tests (*.tftest.hcl, in the configuration or its tests/ directory)
+  # use mock providers, so they need no cloud credentials.
+  if compgen -G "$dir/*.tftest.hcl" > /dev/null || compgen -G "$dir/tests/*.tftest.hcl" > /dev/null; then
+    terraform -chdir="$dir" test -no-color >&2 || fail "$name has failing tests"
   fi
 done
 

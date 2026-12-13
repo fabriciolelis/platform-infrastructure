@@ -33,5 +33,6 @@ expect unformatted "FAIL: files are not formatted: main.tf"
 expect invalid "FAIL: . is not a valid configuration"
 expect tflint-error "FAIL: . has TFLint issues"
 expect misconfiguration "FAIL: the configuration scan found HIGH or CRITICAL misconfigurations"
+expect failing-test "FAIL: . has failing tests"
 
 exit "$status"
