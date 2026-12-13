@@ -15,7 +15,8 @@ and `owner` through the provider's default tags, and no `expires-at`.
 
 The account ID and the budget e-mail stay out of Git. The e-mail goes in
 `terraform.tfvars`, which Git ignores; the variable is sensitive, so plans
-print it as `(sensitive value)`.
+print it as `(sensitive value)`. Sensitive only hides it on screen: the
+e-mail is stored in the state, in the private, encrypted state bucket.
 
 ## Before you start
 
@@ -106,7 +107,13 @@ only when no other Terraform configuration keeps its state in the bucket:
    `main.tf`.
 3. Empty the bucket, every object version and delete marker included,
    because the bucket is versioned (for example in the S3 console, "Empty").
-4. Run `terraform destroy` and review what it lists: the bucket, its
-   settings and the budget.
+4. Plan the destroy, check that it lists only the bucket, its settings and
+   the budget, then apply that plan (never `terraform destroy
+   -auto-approve`):
+
+   ```bash
+   terraform plan -destroy -out=destroy.tfplan
+   terraform apply destroy.tfplan
+   ```
 5. Check in the console and in Cost Explorer that no `environment =
    public-site` resource is left, then delete the local `terraform.tfstate`.
