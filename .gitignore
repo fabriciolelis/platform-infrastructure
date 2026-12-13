@@ -1,0 +1,22 @@
+# Provider plugins and modules downloaded by terraform init.
+.terraform/
+
+# State stays in the S3 bucket of bootstrap/; a local copy may hold values
+# that must not reach Git.
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Variable files hold values kept out of Git, such as the budget e-mail.
+*.tfvars
+!*.tfvars.example
+
+# Saved plans hold every variable value in plain text, the e-mail included.
+*.tfplan
+
+# The backend set aside during the first apply and the teardown
+# (bootstrap/README.md).
+backend.tf.off
+
+crash.log
+crash.*.log

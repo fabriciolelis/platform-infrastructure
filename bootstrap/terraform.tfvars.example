@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (ignored by Git) and set the budget owner's address.
+budget_alert_email = "budget-owner@example.com"
