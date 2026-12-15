@@ -29,6 +29,7 @@ bootstrap/            # Terraform state bucket and AWS Budget, applied first
   tests/              # native terraform test files, with a mock AWS provider
 modules/              # reusable Terraform modules
 environments/
+  public-site/        # always-on site bucket, CloudFront and publication role
   dev/                # time-boxed three-node K3s validation environment
 policies/             # optional policy-as-code checks
 docs/                 # provider setup and teardown notes
@@ -38,8 +39,8 @@ scripts/
   test-check.sh       # proves each check rejects what it should
 ```
 
-`dev` is the only approved environment and is used for short-lived test
-sessions only. A `prod` environment is future work and requires a new cost
+`public-site` holds the always-on resources of ADR-011.
+`dev` is used for short-lived test sessions only. A `prod` environment is future work and requires a new cost
 review before it is added.
 
 ## Workflow
