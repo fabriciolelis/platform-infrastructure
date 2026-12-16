@@ -110,7 +110,7 @@ run "publication_role" {
   assert {
     condition = alltrue([
       for s in data.aws_iam_policy_document.publication_trust.statement : (
-        anytrue([for c in s.condition : c.test == "StringEquals" && c.variable == "token.actions.githubusercontent.com:sub" && c.values == tolist(["repo:fabriciolelis/formula-insights-api:environment:public-site"])]) &&
+        anytrue([for c in s.condition : c.test == "StringEquals" && c.variable == "token.actions.githubusercontent.com:sub" && c.values == tolist(["repo:fabriciolelis@8815495/formula-insights-api@1343952336:environment:public-site"])]) &&
         anytrue([for c in s.condition : c.test == "StringEquals" && c.variable == "token.actions.githubusercontent.com:aud" && c.values == tolist(["sts.amazonaws.com"])])
       )
     ])
