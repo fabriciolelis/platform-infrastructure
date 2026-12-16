@@ -18,8 +18,12 @@ provider "aws" {
 
 locals {
   # The publication job of this repository deploys from this GitHub
-  # environment, which only accepts the main branch (README.md).
-  github_repository  = "fabriciolelis/formula-insights-api"
+  # environment, which only accepts the main branch (README.md). GitHub names
+  # the repository in the token's `sub` claim with the owner and repository
+  # IDs (the immutable subject format), so a repository deleted and created
+  # again under the same name does not match. The IDs are GitHub's, not AWS's:
+  # `gh api repos/fabriciolelis/formula-insights-api/actions/oidc/customization/sub`.
+  github_repository  = "fabriciolelis@8815495/formula-insights-api@1343952336"
   github_environment = "public-site"
 }
 
