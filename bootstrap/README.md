@@ -86,7 +86,13 @@ AWS Budgets delivers its e-mails through AWS User Notifications, which sends
 nothing to an address it has not verified. After the first apply with a new
 address, AWS sends a "Verify ... for AWS accountId ..." e-mail to it: sign in
 to the console with the account and open its "Verify email" link within 12
-hours. One verification covers every alert of the budget.
+hours. One verification covers every alert of the budget. To read whether
+the address is verified (`active`) or still waiting (`inactive`):
+
+```bash
+aws notificationscontacts list-email-contacts --region us-east-1 \
+  --query 'emailContacts[].[name,status]' --output text
+```
 
 AWS Budgets has no test button, and an alert fires only when the cost goes
 past its threshold, a few times a day at most. To prove that an alert reaches
