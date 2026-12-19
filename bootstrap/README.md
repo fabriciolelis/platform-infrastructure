@@ -31,7 +31,8 @@ e-mail is stored in the state, in the private, encrypted state bucket.
   ```
 
 - Set the e-mail: `cp terraform.tfvars.example terraform.tfvars`, then edit
-  `terraform.tfvars`.
+  `terraform.tfvars`. `plan` refuses the example address, which reaches no
+  one.
 
 ## First apply
 
@@ -81,13 +82,23 @@ read from and locked in the bucket.
 
 ## Check the alerts
 
+AWS Budgets delivers its e-mails through AWS User Notifications, which sends
+nothing to an address it has not verified. After the first apply with a new
+address, AWS sends a "Verify ... for AWS accountId ..." e-mail to it: sign in
+to the console with the account and open its "Verify email" link within 12
+hours. One verification covers every alert of the budget.
+
 AWS Budgets has no test button, and an alert fires only when the cost goes
 past its threshold, a few times a day at most. To prove that an alert reaches
 the e-mail, add for one apply a fourth notification of actual cost greater
-than USD 0 (`threshold = 0`, `threshold_type = "ABSOLUTE_VALUE"`; if AWS
-refuses 0, use 0.01), wait up to a day for the e-mail, then remove it and
-apply again. If no e-mail arrives because the cost is still zero, record
-that in the pull request.
+than USD 0.01 (`threshold = 0.01`, `threshold_type = "ABSOLUTE_VALUE"`), wait
+up to a day for the e-mail, then remove it and apply again.
+
+The test proves something only once the e-mail is in hand. While the month's
+actual cost is still zero, no alert fires: run the test again once the
+account has a cost. If a notification is already in `ALARM` and no e-mail
+came, change its threshold (for example to 0.02) so AWS creates a new one,
+instead of waiting for the old one to send again.
 
 ## Activate the cost allocation tag
 

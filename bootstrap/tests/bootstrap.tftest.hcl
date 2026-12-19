@@ -12,7 +12,7 @@ mock_provider "aws" {
 }
 
 variables {
-  budget_alert_email = "budget-owner@example.com"
+  budget_alert_email = "budget-owner@formula-insights.test"
 }
 
 run "budget" {
@@ -116,6 +116,16 @@ run "rejects_an_invalid_alert_email" {
 
   variables {
     budget_alert_email = "not-an-e-mail"
+  }
+
+  expect_failures = [var.budget_alert_email]
+}
+
+run "rejects_the_example_alert_email" {
+  command = plan
+
+  variables {
+    budget_alert_email = "budget-owner@example.com"
   }
 
   expect_failures = [var.budget_alert_email]
